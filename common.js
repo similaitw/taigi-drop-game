@@ -137,8 +137,7 @@ T.STATIONS = [
   {id:'memory', name:'翻牌記憶',   icon:'🃏', url:'/memory',  desc:'台語華語配成對'},
   {id:'proverb',name:'俗語接龍',   icon:'📜', url:'/proverb', desc:'接出俗語的下半句'},
   {id:'whack',  name:'台語打地鼠', icon:'🔨', url:'/whack',   desc:'打中舉對答案的地鼠'},
-  {id:'quiz',   name:'著毋著快問快答', icon:'⭕', url:'/quiz', desc:'台語華語對不對？'},
-  {id:'sport',  name:'台語運動大闖關', icon:'🏅', url:'/sport', desc:'認捌 25 項運動的台語'}
+  {id:'quiz',   name:'著毋著快問快答', icon:'⭕', url:'/quiz', desc:'台語華語對不對？'}
 ];
 // 過關／未過關大字結果，給關主看
 T.showResult = function(el, win, tip=''){
