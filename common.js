@@ -132,12 +132,12 @@ document.addEventListener('DOMContentLoaded',()=>{const ov=document.getElementBy
 
 /* ---------- 關卡與過關畫面 ---------- */
 T.STATIONS = [
-  {id:'drop',   name:'台語接接樂', icon:'🏮', url:'/drop',    desc:'接住掉落的台語詞'},
-  {id:'duel',   name:'搶答對決',   icon:'⚔️', url:'/duel',    desc:'兩人比快，先拿分的贏'},
-  {id:'memory', name:'翻牌記憶',   icon:'🃏', url:'/memory',  desc:'台語華語配成對'},
-  {id:'proverb',name:'俗語接龍',   icon:'📜', url:'/proverb', desc:'接出俗語的下半句'},
-  {id:'whack',  name:'台語打地鼠', icon:'🔨', url:'/whack',   desc:'打中舉對答案的地鼠'},
-  {id:'quiz',   name:'著毋著快問快答', icon:'⭕', url:'/quiz', desc:'台語華語對不對？'}
+  {id:'drop',   name:'台語接接樂', icon:'🏮', url:'/drop',    desc:'接天頂落落來的台語'},
+  {id:'duel',   name:'搶答對決',   icon:'⚔️', url:'/duel',    desc:'兩人比看啥較緊'},
+  {id:'memory', name:'翻牌記憶',   icon:'🃏', url:'/memory',  desc:'台語華語配做伙'},
+  {id:'proverb',name:'俗語接龍',   icon:'📜', url:'/proverb', desc:'接俗語的後半句'},
+  {id:'whack',  name:'台語打地鼠', icon:'🔨', url:'/whack',   desc:'拍著舉對的地鼠'},
+  {id:'quiz',   name:'著毋著快問快答', icon:'⭕', url:'/quiz', desc:'30 秒判斷著毋著'}
 ];
 // 過關／未過關大字結果，給關主看
 T.showResult = function(el, win, tip=''){
