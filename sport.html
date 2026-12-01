@@ -2,6 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>台語運動大闖關</title>
     <!-- 引入 Tailwind CSS -->
@@ -921,14 +922,20 @@
                                                     <div className="text-xs text-slate-400 mt-0.5">
                                                         （華語：{stage2Questions[stage2Index].mandarin}）
                                                     </div>
+                                                    <button
+                                                        onClick={() => speakSportAudio(stage2Questions[stage2Index])}
+                                                        className="mt-2 px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm cursor-pointer"
+                                                    >
+                                                        🔊 聽台語發音
+                                                    </button>
                                                 </div>
                                             ) : (
                                                 <button
-                                                    onClick={() => setShowStage2Answer(true)}
+                                                    onClick={() => { setShowStage2Answer(true); speakSportAudio(stage2Questions[stage2Index]); }}
                                                     className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center gap-2 transition-colors cursor-pointer"
                                                 >
                                                     <EyeIcon className="w-4 h-4" />
-                                                    關主查看參考答案
+                                                    關主查看答案＋播放發音
                                                 </button>
                                             )}
                                         </div>
