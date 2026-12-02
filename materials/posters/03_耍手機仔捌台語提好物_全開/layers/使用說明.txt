@@ -1,0 +1,27 @@
+# Canva 拼版使用說明（海報 A：全開直式 787 × 1092 mm）
+
+## 1. 建立畫布
+- 在 Canva 建立自訂尺寸：**787 × 1092 mm**（或直接使用 `bg.png` 建立設計）。
+
+## 2. 放置底圖與透明圖示
+- 底圖：`bg.png`（已含所有卡片框與色塊，無任何文字與圖示；若想自行調整框線位置，可改用 `bg_pure.png`）。
+- 透明圖示（`icons/` 資料夾，600×600 px 透明 PNG）：
+  - `01_lantern_left.png`、`02_lantern_right.png`（左右燈籠）
+  - `03_bird.png`（標題右上小鳥）
+  - `04_game_drop.png` ~ `09_game_quiz.png`（六款遊戲圖示）
+  - `10_prize_1.png` ~ `12_prize_6.png`（三個獎勵圖示）
+  - `13_qrcode.png`（連往 https://taigi-drop-game.vercel.app 的 QR code）
+
+## 3. 建議字體與色彩（參照原版 HTML 規格）
+- **字體**：
+  - 標題／活動名／底部橫幅：Noto Serif TC（900 Black / 思源宋體粗體）
+  - 內文／遊戲名／說明：Noto Sans TC（700 Bold ～ 900 Black / 思源黑體）
+  - 台羅拼音：Noto Sans 或 DejaVu Sans（確保組合附加符號不變形）
+- **色票**：
+  - 廟宇紅 `#D9412B`（主標題、標籤、橫幅）
+  - 深紅陰影 `#9E2A19`
+  - 青綠 `#1F8A7F`（活動名膠囊底、掃 QR 提示）
+  - 金黃 `#FFD84D` / `#F6C343`（強調字）
+  - 深咖啡字／框線 `#2B1D14` / `#3A2A1E`
+  - 次要說明灰咖 `#5A4433` / `#7A5236`
+- **主標題外框**：在 Canva 文字「效果」選擇「外框（Outline）」白色、`#FFFFFF` 加陰影即可重現白邊效果。
