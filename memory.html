@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <script src="common.js"></script>
-<title>翻牌記憶・台語關卡大挑戰</title>
+<title>掀牌記憶・台語關卡大挑戰</title>
 <style>
 #area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 #board{display:grid;grid-template-columns:repeat(var(--cols,4),var(--cw,80px));grid-auto-rows:var(--ch,100px);gap:var(--gap,10px);perspective:900px}
@@ -32,7 +32,7 @@
 <body>
 <div class="wrap">
   <div class="topbar">
-    <div class="title">🃏 翻牌記憶</div>
+    <div class="title">🃏 掀牌記憶</div>
     <div class="stat"><b id="timeV">0</b><span>秒</span></div>
     <div class="stat"><b id="pairV">0/8</b><span>配對</span></div>
     <div class="stat"><b id="moveV">0</b><span>步數</span></div>
@@ -43,8 +43,8 @@
 </div>
 
 <div class="overlay" id="startOv"><div class="panel">
-  <h1>翻牌記憶</h1>
-  <p class="sub">翻開兩張牌，<b style="color:var(--red)">台語</b>和<b style="color:var(--teal)">華語</b>意思一樣就配成一對！<br>在時間內全部配完就過關。</p>
+  <h1>掀牌記憶</h1>
+  <p class="sub">掀開兩張牌，<b style="color:var(--red)">台語</b>和<b style="color:var(--teal)">華語</b>意思一樣就配成一對！<br>在時間內全部配完就過關。</p>
   <div class="seg" id="lvSeg"><button data-l="easy">入門</button><button data-l="mid" class="sel">進階</button><button data-l="hard">達人</button></div>
   <p class="muted" style="text-align:center" id="limitTip"></p>
   <div class="row"><button class="btn red big" id="startBtn" style="flex:1">開始 ▶</button></div>
@@ -113,7 +113,7 @@ function start(){T.fullscreen();$('startOv').classList.add('hide');$('endOv').cl
 function finish(win){playing=false;cancelAnimationFrame(timer);T.music.stop();
   const s=Math.round((performance.now()-t0)/1000);
   setTimeout(()=>{$('endTitle').textContent=win?'全部配對成功！':'時間到！';$('endTime').textContent=win?s+' 秒':pairs+' / 8';
-    $('endInfo').textContent=win?`共翻了 ${moves} 步`:`還差 ${8-pairs} 對，再試一次！`;
+    $('endInfo').textContent=win?`共掀了 ${moves} 步`:`還差 ${8-pairs} 對，再試一次！`;
     if(win){T.sfx.win();T.confetti(innerWidth/2,innerHeight/3,40);T.showResult($('passBox'),true)}else{T.sfx.bad();$('passBox').innerHTML='<div class="fail">這次沒過關，再挑戰一次吧！</div>'}
     $('endOv').classList.remove('hide');setTimeout(()=>T.music.play('title'),1600)},win?700:200);
 }

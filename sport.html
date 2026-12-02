@@ -390,7 +390,7 @@
             // 動態詞庫狀態（支援關主隨時匯入本機照片覆蓋）
             const [vocabList, setVocabList] = useState(SPORTS_VOCAB);
 
-            // 遊戲階段: 'teaching' (25張教學), 'stage1' (第一關10題配對), 'transition1to2', 'stage2' (第二關10題口說), 'transition2to3', 'stage3' (第三關5題聽音辨圖), 'finished' (結算)
+            // 遊戲階段: 'teaching' (25張教學), 'stage1' (第一關10題配對), 'transition1to2', 'stage2' (第二關10題口說), 'transition2to3', 'stage3' (第三關5題聽音揣圖), 'finished' (結算)
             const [gameState, setGameState] = useState('teaching');
             
             // 計時器狀態
@@ -414,7 +414,7 @@
             const [stage2Index, setStage2Index] = useState(0);
             const [showStage2Answer, setShowStage2Answer] = useState(false);
             const [stage2Shake, setStage2Shake] = useState(false);
-            // 第二關：挑戰者用手機自己錄音
+            // 第二關：挑戰者用手機仔自己錄音
             const [recState, setRecState] = useState('idle'); // idle | recording | done | denied
             const [recUrl, setRecUrl] = useState(null);
             const recorderRef = useRef(null);
@@ -723,9 +723,9 @@
                                         </p>
                                         <div className="flex flex-wrap gap-2 mt-2 text-xs font-bold">
                                             <span className="bg-orange-100 text-orange-800 px-2.5 py-1 rounded-lg">第一關：10題圖文配對</span>
-                                            <span className="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg">第二關：10題看圖用手機講台語</span>
-                                            <span className="bg-purple-100 text-purple-800 px-2.5 py-1 rounded-lg">第三關：5題聽音辨圖</span>
-                                            <span className="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">🎁 3分鐘內全破得小獎</span>
+                                            <span className="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg">第二關：10題看圖用手機仔講台語</span>
+                                            <span className="bg-purple-100 text-purple-800 px-2.5 py-1 rounded-lg">第三關：5題聽音揣圖</span>
+                                            <span className="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">🎁 3分鐘內攏過關得一份獎品</span>
                                         </div>
                                         {/* 貼心工具：若在線上預覽環境無法自動讀取本機資料夾圖片，可一鍵匯入這兩張照片 */}
                                         <div className="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-100 text-xs">
@@ -916,8 +916,8 @@
                                     目前累積時間：<span className="font-mono font-black text-lg text-orange-600">{formatTime(elapsedSeconds)}</span>
                                 </p>
                                 <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-6 text-sm text-sky-900">
-                                    <p className="font-bold text-base mb-1">準備進入第二關：看圖用手機講台語</p>
-                                    <p>接下來會出現 <strong>另外 10 題</strong> 人物運動圖片，請用手機錄音講出台語名稱，關主確認正確才進入下一題！</p>
+                                    <p className="font-bold text-base mb-1">準備進入第二關：看圖用手機仔講台語</p>
+                                    <p>接下來會出現 <strong>另外 10 題</strong> 人物運動圖片，請用手機仔錄音講出台語名稱，關主確認正確才進入下一題！</p>
                                 </div>
                                 <button
                                     onClick={() => { playSound('select'); setGameState('stage2'); }}
@@ -952,7 +952,7 @@
 
                                     <div className={`p-6 sm:p-8 text-center ${stage2Shake ? 'animate-shake' : ''}`}>
                                         <p className="text-sm font-bold text-slate-500 mb-3">
-                                            看圖，按「錄音」用手機自己講出運動的台語名稱！
+                                            看圖，按「錄音」用手機仔自己講出運動的台語名稱！
                                         </p>
 
                                         {/* 特大號人物運動插畫 */}
@@ -960,7 +960,7 @@
                                             <SportIllustration item={stage2Questions[stage2Index]} />
                                         </div>
 
-                                        {/* 挑戰者手機錄音區 */}
+                                        {/* 挑戰者手機仔錄音區 */}
                                         <div className="mb-4">
                                             {recState === 'recording' ? (
                                                 <button
@@ -998,7 +998,7 @@
                                             )}
                                             {recState === 'denied' && (
                                                 <p className="text-xs text-rose-500 font-bold mt-2">
-                                                    手機沒有開放麥克風，請直接大聲講給關主聽。
+                                                    手機仔沒有開放麥克風，請直接大聲講給關主聽。
                                                 </p>
                                             )}
                                             {recUrl && <audio ref={recAudioRef} src={recUrl} preload="auto" className="hidden" />}
@@ -1074,7 +1074,7 @@
                                     目前累積時間：<span className="font-mono font-black text-lg text-orange-600">{formatTime(elapsedSeconds)}</span>
                                 </p>
                                 <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4 mb-6 text-sm text-purple-950">
-                                    <p className="font-bold text-base mb-1">最終關卡：第三關「聽音辨圖」</p>
+                                    <p className="font-bold text-base mb-1">最終關卡：第三關「聽音揣圖」</p>
                                     <p>畫面會出現 <strong>5 張運動圖片</strong>，請仔細聽音檔念出的運動名稱，點選出正確的圖片即可通關！</p>
                                 </div>
                                 <button
@@ -1201,25 +1201,25 @@
                                         {formatTime(elapsedSeconds)}
                                     </div>
                                     <div className="text-xs text-slate-400 mt-1">
-                                        （共 {elapsedSeconds} 秒 / 小獎標準：03:00 以內）
+                                        （共 {elapsedSeconds} 秒 / 獎品標準：03:00 以內）
                                     </div>
                                 </div>
 
-                                {/* 3分鐘以內小獎獎勵 */}
+                                {/* 3分鐘以內獎品獎勵 */}
                                 {isPrizeWon ? (
                                     <div className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-amber-950 rounded-2xl p-5 mb-6 shadow-md border-2 border-amber-300">
                                         <div className="text-xl sm:text-2xl font-black flex items-center justify-center gap-2 mb-1">
-                                            <span>🎁</span> 太厲害了！獲得小獎一份！ <span>🎁</span>
+                                            <span>🎁</span> 太厲害了！獲得一份獎品！ <span>🎁</span>
                                         </div>
                                         <p className="text-sm font-bold opacity-90">
-                                            成功在 3 分鐘以內完成三關挑戰，請向關主領取小獎品！
+                                            成功在 3 分鐘以內完成三關挑戰，請向關主領取一份獎品！
                                         </p>
                                     </div>
                                 ) : (
                                     <div className="bg-sky-50 border-2 border-sky-200 text-sky-900 rounded-2xl p-4 mb-6">
                                         <div className="font-black text-lg mb-1">👏 挑戰成功！表現很棒！</div>
                                         <p className="text-sm text-sky-700">
-                                            雖然超過 3 分鐘一點點，但你已經完整掌握全部 25 個運動台語了！再挑戰一次拼小獎吧！
+                                            雖然超過 3 分鐘一點點，但你已經完整掌握全部 25 個運動台語了！再挑戰一次拼獎品吧！
                                         </p>
                                     </div>
                                 )}
