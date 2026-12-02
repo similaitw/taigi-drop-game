@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
 <script src="common.js"></script>
-<title>台語打地鼠・台語關卡大挑戰</title>
+<title>台語拍地鼠・台語關卡大挑戰</title>
 <style>
 html,body{overflow:hidden}
 .wrap{height:100%;height:100dvh;min-height:0}
@@ -48,7 +48,7 @@ html,body{overflow:hidden}
 <body>
 <div class="wrap">
   <div class="topbar">
-    <div class="title">🔨 台語打地鼠</div>
+    <div class="title">🔨 台語拍地鼠</div>
     <div class="stat"><b id="timeV">60</b><span>秒</span></div>
     <div class="stat"><b id="hitV">0</b><span>打中</span></div>
     <button class="iconbtn" id="musicBtn">🎵</button>
@@ -61,8 +61,8 @@ html,body{overflow:hidden}
   </div>
 </div>
 <div class="overlay" id="startOv"><div class="panel">
-  <h1>🔨 台語打地鼠</h1>
-  <p class="sub">上面出現台語詞，地鼠會舉著華語牌子冒出來，<br>打中<b>舉對答案</b>的地鼠！打錯會扣 3 秒。<br>60 秒內打中 <b id="passN"></b> 隻就過關。</p>
+  <h1>🔨 台語拍地鼠</h1>
+  <p class="sub">上面出現台語詞，地鼠會舉著華語牌子冒出來，<br>拍著<b>舉著答案</b>的地鼠！拍錯會扣 3 秒。<br>60 秒內拍著 <b id="passN"></b> 隻就過關。</p>
   <h2>難度</h2><div class="seg" id="lvSeg"><button data-l="easy">入門</button><button data-l="mid" class="sel">進階</button><button data-l="hard">達人</button></div>
   <div class="row"><button class="btn red big" id="startBtn" style="flex:1">開始 ▶</button></div>
   <p class="muted" id="srcInfo" style="text-align:center"></p>
@@ -118,7 +118,7 @@ function start(){T.fullscreen();$('startOv').classList.add('hide');$('endOv').cl
   $('tHj').textContent='準備';$('tTl').textContent='';T.music.play('fun');
   stopCd=T.countdown(()=>{stopCd=null;playing=true;newTarget();t0=performance.now();spawnT=0;raf=requestAnimationFrame(tick)})}
 function end(){playing=false;cancelAnimationFrame(raf);holes.forEach(down);T.music.stop();const win=hits>=PASS;
-  $('endTitle').textContent=win?'打地鼠高手！':'擱來一擺！';$('endScore').textContent=hits;$('endInfo').textContent=`打中 ${hits} 隻，打錯 ${miss} 隻`;
+  $('endTitle').textContent=win?'拍地鼠高手！':'擱來一擺！';$('endScore').textContent=hits;$('endInfo').textContent=`打中 ${hits} 隻，打錯 ${miss} 隻`;
   if(win){T.sfx.win();T.confetti(innerWidth/2,innerHeight/3,40);T.showResult($('passBox'),true)}else{T.sfx.bad();T.showResult($('passBox'),false,`打中 ${PASS} 隻才過關，再試一次！`)}
   $('endOv').classList.remove('hide');setTimeout(()=>T.music.play('title'),1600)}
 $('startBtn').onclick=start;$('againBtn').onclick=start;

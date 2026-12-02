@@ -175,7 +175,7 @@ ol.board li b{margin-left:auto;color:var(--red);font-size:20px}
   .logo small{display:none}
 }
 
-/* ===== 手機／平板版面 ===== */
+/* ===== 手機仔／平板版面 ===== */
 html,body{height:100%;height:100dvh}
 #app{height:100%;height:100dvh;min-height:0}
 #field{min-height:0}
@@ -378,7 +378,7 @@ body.touch .hint{display:none}
     <p class="muted" id="editMsg"></p>
   </div>
 </div>
-<div id="rotateOv"><div class="ph"></div><b>請把手機轉成直式</b><div style="font-weight:700;color:#6b513d">台語接接樂要用直式畫面來玩喔！</div></div>
+<div id="rotateOv"><div class="ph"></div><b>請把手機仔轉成直式</b><div style="font-weight:700;color:#6b513d">台語接接樂要用直式畫面來玩喔！</div></div>
 <div id="tabletTip">📱 建議轉成直式，畫面更好玩<button id="tipClose">知道了</button></div>
 <div id="countdown" style="display:none"></div>
 
@@ -958,7 +958,7 @@ function detectDevice(){
   document.body.classList.toggle('phone-land',phone&&land);
   document.body.classList.toggle('tablet-land',tablet&&land);
   $('tabletTip').classList.toggle('on',tablet&&land&&!tipDismissed);
-  // 手機橫放時暫停遊戲，轉回直式繼續
+  // 手機仔橫放時暫停遊戲，轉回直式繼續
   if(phone&&land&&state==='play'&&!paused){paused=true;pauseAt=performance.now();music.stop()}
   if(!(phone&&land)&&paused){paused=false;const gap=performance.now()-pauseAt;startT+=gap;lastT=performance.now();music.play(mode);requestAnimationFrame(loop)}
 }
