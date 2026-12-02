@@ -113,7 +113,7 @@ function start(){T.fullscreen();$('startOv').classList.add('hide');$('endOv').cl
 function finish(win){playing=false;cancelAnimationFrame(timer);T.music.stop();
   const s=Math.round((performance.now()-t0)/1000);
   setTimeout(()=>{$('endTitle').textContent=win?'全部配對成功！':'時間到！';$('endTime').textContent=win?s+' 秒':pairs+' / 8';
-    $('endInfo').textContent=win?`共翻了 ${moves} 步`:`還差 ${8-pairs} 對，再試一次！`;
+    $('endInfo').textContent=win?`共掀了 ${moves} 步`:`還差 ${8-pairs} 對，再試一次！`;
     if(win){T.sfx.win();T.confetti(innerWidth/2,innerHeight/3,40);T.showResult($('passBox'),true)}else{T.sfx.bad();$('passBox').innerHTML='<div class="fail">這次沒過關，再挑戰一次吧！</div>'}
     $('endOv').classList.remove('hide');setTimeout(()=>T.music.play('title'),1600)},win?700:200);
 }

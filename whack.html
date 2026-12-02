@@ -50,13 +50,13 @@ html,body{overflow:hidden}
   <div class="topbar">
     <div class="title">🔨 台語拍地鼠</div>
     <div class="stat"><b id="timeV">60</b><span>秒</span></div>
-    <div class="stat"><b id="hitV">0</b><span>打中</span></div>
+    <div class="stat"><b id="hitV">0</b><span>拍著</span></div>
     <button class="iconbtn" id="musicBtn">🎵</button>
     <button class="iconbtn" id="stopBtn">⏹</button>
     <a class="iconbtn" href="/" title="遊戲選單">🏠</a>
   </div>
   <div id="stage">
-    <div class="target" id="target"><span class="lab">打中這個詞的華語！</span><div class="hj" id="tHj">　</div><div class="tl tl" id="tTl"></div></div>
+    <div class="target" id="target"><span class="lab">拍著這個詞的華語！</span><div class="hj" id="tHj">　</div><div class="tl tl" id="tTl"></div></div>
     <div id="fieldWrap"><div id="field"></div></div>
   </div>
 </div>
@@ -106,7 +106,7 @@ $('field').addEventListener('pointerdown',e=>{if(!playing)return;hammer(e.client
   if(h.zh===cur.zh){hits++;$('hitV').textContent=hits;h.el.classList.add('hit');T.sfx.ok(hits);T.confetti(e.clientX,e.clientY,14);
     const s=document.createElement('div');s.className='star';s.textContent='⭐';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),700);
     T.toast(cur.hj+' ＝ '+cur.zh,'ok',700);setTimeout(()=>{h.el.classList.remove('up');newTarget()},260)}
-  else{miss++;penalty+=PEN;h.el.classList.add('miss');T.sfx.bad();T.toast('打毋著！－'+PEN+' 秒','bad',700);$('stage').classList.add('shake');setTimeout(()=>$('stage').classList.remove('shake'),400);
+  else{miss++;penalty+=PEN;h.el.classList.add('miss');T.sfx.bad();T.toast('拍毋著！－'+PEN+' 秒','bad',700);$('stage').classList.add('shake');setTimeout(()=>$('stage').classList.remove('shake'),400);
     setTimeout(()=>h.el.classList.remove('up'),300)}
 });
 function tick(t){if(!playing)return;const left=Math.max(0,TIME-elapsed());$('timeV').textContent=Math.ceil(left);T.music.rate=left<=10?1+(10-left)/10*.5:1;
@@ -118,8 +118,8 @@ function start(){T.fullscreen();$('startOv').classList.add('hide');$('endOv').cl
   $('tHj').textContent='準備';$('tTl').textContent='';T.music.play('fun');
   stopCd=T.countdown(()=>{stopCd=null;playing=true;newTarget();t0=performance.now();spawnT=0;raf=requestAnimationFrame(tick)})}
 function end(){playing=false;cancelAnimationFrame(raf);holes.forEach(down);T.music.stop();const win=hits>=PASS;
-  $('endTitle').textContent=win?'拍地鼠高手！':'擱來一擺！';$('endScore').textContent=hits;$('endInfo').textContent=`打中 ${hits} 隻，打錯 ${miss} 隻`;
-  if(win){T.sfx.win();T.confetti(innerWidth/2,innerHeight/3,40);T.showResult($('passBox'),true)}else{T.sfx.bad();T.showResult($('passBox'),false,`打中 ${PASS} 隻才過關，再試一次！`)}
+  $('endTitle').textContent=win?'拍地鼠高手！':'擱來一擺！';$('endScore').textContent=hits;$('endInfo').textContent=`拍著 ${hits} 隻，拍錯 ${miss} 隻`;
+  if(win){T.sfx.win();T.confetti(innerWidth/2,innerHeight/3,40);T.showResult($('passBox'),true)}else{T.sfx.bad();T.showResult($('passBox'),false,`拍著 ${PASS} 隻才過關，再試一次！`)}
   $('endOv').classList.remove('hide');setTimeout(()=>T.music.play('title'),1600)}
 $('startBtn').onclick=start;$('againBtn').onclick=start;
 $('stopBtn').onclick=()=>{if(stopCd){stopCd();stopCd=null;T.music.play('title');$('startOv').classList.remove('hide');return}if(playing)end()};
