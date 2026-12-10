@@ -23,7 +23,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 整理靜態檔（不放 api、原始素材）
         run: |
           mkdir _site
@@ -36,7 +36,7 @@ jobs:
             echo "<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=\"0;url=$to\"><a href=\"$to\">前往</a>" > _site/$from.html
           done
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deployment
