@@ -90,14 +90,14 @@ tr.new td{background:#eafaf4!important}
     <input type="password" id="pw" placeholder="管理密碼" autocomplete="current-password" autofocus>
     <button class="btn red" style="width:100%;font-size:18px" id="loginBtn">登入</button>
     <div class="err" id="loginErr"></div>
-    <a href="/" class="muted">← 回遊戲選單</a>
+    <a href="./" class="muted">← 回遊戲選單</a>
   </form>
 </div>
 
 <div id="main">
   <header>
     <h1>🏮 題庫管理 <small id="verInfo"></small></h1>
-    <a class="btn sm" href="/" target="_blank">開遊戲</a>
+    <a class="btn sm" href="./" target="_blank">開遊戲</a>
     <button class="btn sm" id="logoutBtn">登出</button>
   </header>
 
@@ -171,6 +171,9 @@ const $=id=>document.getElementById(id);
 const LV={1:'入門',2:'進階',3:'達人'};
 let token='',words=[],dirty=false,currentId=null,viewing=null,nextKey=1;
 try{token=sessionStorage.getItem('tg_admin')||''}catch(e){}
+// 備用站（GitHub Pages）無法管理題庫，帶去主站
+if(/\.github\.io$/.test(location.hostname)){document.addEventListener('DOMContentLoaded',()=>{
+  $('loginForm').innerHTML='<div style="font-size:44px">🔀</div><h1>這是備用站</h1><div class="muted">題庫管理請到主站操作，備用站會自動讀主站的題庫。</div><a class="btn red" style="width:100%;font-size:18px;text-align:center" href="https://taigi-drop-game.vercel.app/admin">去主站管理</a><a href="./" class="muted">← 回遊戲選單</a>'})}
 
 function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='show'+(bad?' bad':'');clearTimeout(toast._t);toast._t=setTimeout(()=>t.className='',2600)}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -210,7 +213,7 @@ async function loadCurrent(){
   }catch(e){if(e.message!=='未登入')toast('讀取失敗：'+e.message,true)}
 }
 async function loadDefault(first){
-  const r=await fetch('/words-default.json',{cache:'no-cache'});const j=await r.json();
+  const r=await fetch('words-default.json',{cache:'no-cache'});const j=await r.json();
   setWords(j.words,true);
   if(first){$('verInfo').textContent='雲端尚無資料';banner('雲端資料庫還是空的，已先載入預設詞庫。檢查後按「☁️ 儲存到雲端」，遊戲就會改用雲端題庫。')}
 }

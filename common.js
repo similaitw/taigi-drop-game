@@ -15,12 +15,20 @@ T.sleep = ms => new Promise(r=>setTimeout(r,ms));
 T.fitSize = (el,text,base) => { const n=[...String(text)].length; const s=n<=2?base:n<=3?base*.85:n<=4?base*.7:n<=6?base*.55:base*.42;
   el.style.fontSize=`clamp(${Math.round(s*.5)}px,${(s/11).toFixed(2)}vw,${Math.round(s)}px)`; };
 
+/* ---------- 主站／備用站（分流） ---------- */
+T.MAIN_SITE = 'https://taigi-drop-game.vercel.app/';
+T.BACKUP_SITE = 'https://similaitw.github.io/taigi-drop-game/';
+T.IS_BACKUP = /\.github\.io$/.test(location.hostname);
+// 備用站沒有自己的雲端 API，向主站拿題庫；主站連不上時用快取或預設題庫
+T.API_BASE = T.IS_BACKUP ? T.MAIN_SITE.replace(/\/$/,'') : '';
+
 /* ---------- 題庫（雲端 → 快取 → 預設） ---------- */
 T.loadWords = async function(){
   const cached = T.store.get('tg_cloud_words', null);
   if (/^https?:/.test(location.protocol)) {
     try {
-      const r = await fetch('/api/words', {cache:'no-cache'});
+      const ac = new AbortController(); const tm = setTimeout(()=>ac.abort(), 5000);
+      const r = await fetch(T.API_BASE + '/api/words', {cache:'no-cache', signal:ac.signal}); clearTimeout(tm);
       if (r.ok) { const j = await r.json();
         if (j && Array.isArray(j.words) && j.words.length >= 8) {
           const w = j.words.map(x=>({hj:x.hj,tl:x.tl||'',zh:x.zh,lv:+x.lv||1}));
@@ -28,7 +36,7 @@ T.loadWords = async function(){
     } catch(e){}
   }
   if (cached && Array.isArray(cached.words) && cached.words.length >= 8) { T.wordSource='雲端（快取）'; return cached.words; }
-  try { const r = await fetch('/words-default.json'); const j = await r.json(); T.wordSource='預設'; return j.words; } catch(e){}
+  try { const r = await fetch('words-default.json'); const j = await r.json(); T.wordSource='預設'; return j.words; } catch(e){}
   T.wordSource='內建'; return T.FALLBACK || [];
 };
 T.byLevel = (words, levels) => { const p = words.filter(w=>levels.includes(+w.lv)); return p.length>=8?p:words; };
@@ -127,17 +135,17 @@ T.fullscreen = function(){ const el=document.documentElement,req=el.requestFulls
 /* ---------- 開始畫面：點外面空白處回首頁 ---------- */
 document.addEventListener('DOMContentLoaded',()=>{const ov=document.getElementById('startOv');if(!ov)return;
   ov.style.cursor='pointer';ov.title='點外面回遊戲選單';
-  ov.addEventListener('click',e=>{if(e.target===ov)location.href='/'});
+  ov.addEventListener('click',e=>{if(e.target===ov)location.href='./'});
   const p=ov.querySelector('.panel');if(p){p.style.cursor='auto';const h=document.createElement('p');h.className='muted';h.style.cssText='text-align:center;margin:8px 0 0';h.textContent='點視窗外面可以回遊戲選單';p.appendChild(h)}});
 
 /* ---------- 關卡與過關畫面 ---------- */
 T.STATIONS = [
-  {id:'drop',   name:'台語接接樂', icon:'🏮', url:'/drop',    desc:'接天頂落落來的台語詞'},
-  {id:'duel',   name:'搶答對決',   icon:'⚔️', url:'/duel',    desc:'兩个人比看啥較緊'},
-  {id:'memory', name:'掀牌記憶',   icon:'🃏', url:'/memory',  desc:'台語華語配做伙'},
-  {id:'proverb',name:'俗語接龍',   icon:'📜', url:'/proverb', desc:'接俗語的後半句'},
-  {id:'whack',  name:'台語拍地鼠', icon:'🔨', url:'/whack',   desc:'拍攑正確語詞的地鼠'},
-  {id:'quiz',   name:'著毋著緊問緊回答', icon:'⭕', url:'/quiz', desc:'30 秒判斷著毋著'}
+  {id:'drop',   name:'台語接接樂', icon:'🏮', url:'drop',    desc:'接天頂落落來的台語詞'},
+  {id:'duel',   name:'搶答對決',   icon:'⚔️', url:'duel',    desc:'兩个人比看啥較緊'},
+  {id:'memory', name:'掀牌記憶',   icon:'🃏', url:'memory',  desc:'台語華語配做伙'},
+  {id:'proverb',name:'俗語接龍',   icon:'📜', url:'proverb', desc:'接俗語的後半句'},
+  {id:'whack',  name:'台語拍地鼠', icon:'🔨', url:'whack',   desc:'拍攑正確語詞的地鼠'},
+  {id:'quiz',   name:'著毋著緊問緊回答', icon:'⭕', url:'quiz', desc:'30 秒判斷著毋著'}
 ];
 // 過關／未過關大字結果，給關主看
 T.showResult = function(el, win, tip=''){
