@@ -1,0 +1,43 @@
+# 備用站（分流）：main 有更新就自動部署到 GitHub Pages
+# https://similaitw.github.io/taigi-drop-game/
+name: 備用站 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 整理靜態檔（不放 api、原始素材）
+        run: |
+          mkdir _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='api' --exclude='materials' \
+            --exclude='node_modules' --exclude='_site' ./ _site/
+          touch _site/.nojekyll
+          # 舊網址轉址（對應 vercel.json 的 redirects）
+          for pair in booth:./ pass:./ speak:whack bingo:quiz; do
+            from=${pair%%:*}; to=${pair#*:}
+            echo "<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=\"0;url=$to\"><a href=\"$to\">前往</a>" > _site/$from.html
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

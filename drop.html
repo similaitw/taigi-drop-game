@@ -238,7 +238,7 @@ body.touch .hint{display:none}
     <button class="iconbtn" id="stopBtn" title="提早結束" style="width:auto;padding:0 12px;font-size:16px;font-weight:900;font-family:inherit"><span class="i">⏹ </span>結束</button>
     <button class="iconbtn" id="fsBtn" title="全螢幕">⛶</button>
     <button class="iconbtn" id="musicBtn" title="音樂開關">🎵</button>
-    <a class="iconbtn" href="/" title="遊戲選單" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">🏠</a>
+    <a class="iconbtn" href="./" title="遊戲選單" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">🏠</a>
   </header>
   <div id="timebar"><div id="timefill"></div></div>
 
@@ -341,7 +341,7 @@ body.touch .hint{display:none}
     <div class="boardtabs" id="tabs1"></div>
     <ol class="board" id="board"></ol>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="clearBoard" style="font-size:13px;padding:5px 12px;box-shadow:0 3px 0 #3a2a1e">清除這個排行榜</button></div>
-    <div class="muted" style="display:flex;justify-content:space-between;margin-top:8px"><span id="srcInfo">題庫：內建</span><span><a href="/" style="color:#8a6f58">← 遊戲選單</a>　<a href="admin" style="color:#8a6f58">題庫管理</a></span></div>
+    <div class="muted" style="display:flex;justify-content:space-between;margin-top:8px"><span id="srcInfo">題庫：內建</span><span><a href="./" style="color:#8a6f58">← 遊戲選單</a>　<a href="admin" style="color:#8a6f58">題庫管理</a></span></div>
   </div>
 </div>
 
@@ -359,7 +359,7 @@ body.touch .hint{display:none}
     <div class="row">
       <button class="btn red" id="againBtn" style="flex:1">換下一位 ▶</button>
       <button class="btn teal" id="sameBtn">同一人再玩</button>
-      <a class="btn" href="/" style="text-decoration:none;display:inline-flex;align-items:center">遊戲選單</a>
+      <a class="btn" href="./" style="text-decoration:none;display:inline-flex;align-items:center">遊戲選單</a>
     </div>
   </div>
 </div>
@@ -694,7 +694,9 @@ let wordSource='內建';
   const cached=store.get('tg_cloud_words',null);
   if(cached&&Array.isArray(cached.words)&&cached.words.length>=8){WORDS=cached.words;wordSource='雲端（離線快取）'}
   if(!/^https?:/.test(location.protocol))return;
-  fetch('/api/words',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+  const apiBase=/\.github\.io$/.test(location.hostname)?'https://taigi-drop-game.vercel.app':'';
+  const ac=new AbortController();setTimeout(()=>ac.abort(),5000);
+  fetch(apiBase+'/api/words',{cache:'no-cache',signal:ac.signal}).then(r=>r.ok?r.json():null).then(j=>{
     if(j&&Array.isArray(j.words)&&j.words.length>=8){
       WORDS=j.words.map(w=>({hj:w.hj,tl:w.tl||'',zh:w.zh,lv:+w.lv||1}));wordSource='雲端';
       store.set('tg_cloud_words',{updatedAt:j.updatedAt,words:WORDS});
@@ -988,7 +990,7 @@ $('fsAuto').checked=store.get('tg2_fs',true);$('fsAuto').onchange=e=>store.set('
 
 /* ===== 開始畫面：點外面空白處回首頁 ===== */
 $('startOv').style.cursor='pointer';
-$('startOv').addEventListener('click',e=>{if(e.target===$('startOv'))location.href='/'});
+$('startOv').addEventListener('click',e=>{if(e.target===$('startOv'))location.href='./'});
 $('startOv').querySelector('.panel').style.cursor='auto';
 $('startOv').querySelector('.panel').insertAdjacentHTML('beforeend','<p class="muted" style="text-align:center;margin:8px 0 0">點視窗外面可以回遊戲選單</p>');
 /* ===== 過關畫面（給關主看） ===== */

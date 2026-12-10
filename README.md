@@ -16,3 +16,15 @@
 
 訪客到攤位找關主闖關，過關時畫面會出現大大的「🎉 過關！」給關主確認。
 題庫存在 Vercel Blob，透過 `/api/words` 讀取；管理密碼設在環境變數 `ADMIN_PASSWORD`。
+
+## 備用站（分流）
+
+| 站 | 網址 |
+|---|---|
+| 主站（Vercel） | https://taigi-drop-game.vercel.app/ |
+| 備用站（GitHub Pages） | https://similaitw.github.io/taigi-drop-game/ |
+
+- `main` 一有更新，`.github/workflows/backup-pages.yml` 會自動部署備用站。
+- 備用站會向主站的 `/api/words` 讀題庫；主站連不上時改用手機快取或 `words-default.json`，遊戲照常可以耍。
+- 題庫管理（`/admin`）只能在主站操作。
+- 頁面內連結攏用相對路徑，才會使佇 `/taigi-drop-game/` 子目錄下正常運作。

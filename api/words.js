@@ -3,6 +3,9 @@ import { authed, send, body, listVersions, readVersion, cleanWords, saveVersion 
 
 export default async function handler(req, res) {
   try {
+    // 讓備用站（GitHub Pages）也能讀公開題庫
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    if (req.method === 'OPTIONS') { res.statusCode = 204; res.setHeader('Access-Control-Allow-Methods', 'GET'); return res.end(); }
     if (req.method === 'GET') {
       const v = await listVersions();
       if (!v.length) return send(res, 200, { words: null }, 'no-store');

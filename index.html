@@ -50,10 +50,13 @@
   </div>
 
   <div class="games" id="games"></div>
-  <div class="foot"><span class="muted" id="srcInfo"></span><a class="muted" href="/admin">題庫管理</a></div>
+  <div class="foot"><span class="muted" id="srcInfo"></span><span><a class="muted" id="mirrorLink" href="#"></a>　<a class="muted" href="admin">題庫管理</a></span></div>
 </div>
 <script>
 const {$,esc}=T;
+// 分流：主站⇄備用站互相連結
+$('mirrorLink').href=T.IS_BACKUP?T.MAIN_SITE:T.BACKUP_SITE;
+$('mirrorLink').textContent=T.IS_BACKUP?'🔀 備用站・回主站':'🔀 備用站';
 const INFO={
   drop:   {c:'#d9412b',how:'台語詞對天頂落落來，徙去著的華語方塊接予好。接著 8 題、正確率 6 成以上就過關。',tags:['👤 1 人','⏱ 60 秒','📱 手機仔／平板']},
   duel:   {c:'#2b74c9',how:'兩个人對戰！看著台語，啥人先揤著華語就得分，揤毋著會停 1.5 秒。平板囥桌頂，會使面對面耍。',tags:['👥 2 人','⚔️ 先提 7 分','📲 平板']},
