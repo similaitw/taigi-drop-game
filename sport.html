@@ -393,6 +393,10 @@
             // 遊戲階段: 'teaching' (25張教學), 'stage1' (第一關10題配對), 'transition1to2', 'stage2' (第二關10題口說), 'transition2to3', 'stage3' (第三關5題聽音揣圖), 'finished' (結算)
             const [gameState, setGameState] = useState('teaching');
             
+            // 難度設定：罰時秒數、第二關每題限時秒數
+            const PENALTY_SECONDS = 5;
+            const STAGE2_LIMIT = 10;
+
             // 計時器狀態
             const [elapsedSeconds, setElapsedSeconds] = useState(0);
             const [isTimerRunning, setIsTimerRunning] = useState(false);
@@ -414,6 +418,7 @@
             const [stage2Index, setStage2Index] = useState(0);
             const [showStage2Answer, setShowStage2Answer] = useState(false);
             const [stage2Shake, setStage2Shake] = useState(false);
+            const [stage2Left, setStage2Left] = useState(STAGE2_LIMIT); // 本題剩餘秒數
             // 第二關：挑戰者用手機仔自己錄音
             const [recState, setRecState] = useState('idle'); // idle | recording | done | denied
             const [recUrl, setRecUrl] = useState(null);
@@ -517,9 +522,11 @@
                 // 初始化第二關
                 setStage2Index(0);
                 setShowStage2Answer(false);
+                setStage2Left(STAGE2_LIMIT);
 
-                // 初始化第三關
-                setStage3DisplayCards(shuffleArray(s3));
+                // 初始化第三關：5 個正確答案 + 5 張混合干擾圖（取自其他題目，含相似的球類或動作）
+                const distractors = shuffleArray([...s1, ...s2]).slice(0, 5);
+                setStage3DisplayCards(shuffleArray([...s3, ...distractors]));
                 setStage3AudioQueue(shuffleArray(s3));
                 setStage3CurrentIdx(0);
                 setStage3MatchedIds([]);
@@ -551,6 +558,7 @@
                         }
                     } else {
                         playSound('wrong');
+                        setElapsedSeconds(prev => prev + PENALTY_SECONDS); // 點錯加罰時
                         setWrongPair(true);
                         setTimeout(() => {
                             setSelectedImageId(null);
@@ -574,6 +582,31 @@
                     setGameState('transition2to3');
                 }
             };
+
+            // 第二關超時：加罰秒數，同一題重新計時 10 秒，讓挑戰者再講一次
+            const handleStage2Timeout = () => {
+                playSound('wrong');
+                setElapsedSeconds(prev => prev + PENALTY_SECONDS);
+                setStage2Shake(true);
+                setTimeout(() => setStage2Shake(false), 450);
+                resetRecording();
+                setStage2Left(STAGE2_LIMIT);
+            };
+
+            // 第二關每題倒數（關主查看參考答案後暫停倒數）
+            useEffect(() => {
+                if (gameState !== 'stage2' || showStage2Answer) return;
+                setStage2Left(STAGE2_LIMIT);
+                const t = setInterval(() => setStage2Left(prev => prev - 1), 1000);
+                return () => clearInterval(t);
+            }, [gameState, stage2Index, showStage2Answer]);
+
+            // 倒數歸零即判定超時
+            useEffect(() => {
+                if (gameState === 'stage2' && !showStage2Answer && stage2Left <= 0) {
+                    handleStage2Timeout();
+                }
+            }, [stage2Left]);
 
             // 進入第三關並自動播放第一題音檔
             const enterStage3 = () => {
@@ -724,7 +757,7 @@
                                         <div className="flex flex-wrap gap-2 mt-2 text-xs font-bold">
                                             <span className="bg-orange-100 text-orange-800 px-2.5 py-1 rounded-lg">第一關：10題圖文配對</span>
                                             <span className="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg">第二關：10題講看覓（用手機仔錄音）</span>
-                                            <span className="bg-purple-100 text-purple-800 px-2.5 py-1 rounded-lg">第三關：5題聽音揣圖</span>
+                                            <span className="bg-purple-100 text-purple-800 px-2.5 py-1 rounded-lg">第三關：5題聽音揣圖（10張選項）</span>
                                             <span className="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">🎁 3分鐘內攏過關得一份獎品</span>
                                         </div>
                                         {/* 貼心工具：若在線上預覽環境無法自動讀取本機資料夾圖片，可一鍵匯入這兩張照片 */}
@@ -804,6 +837,9 @@
                                     </h2>
                                     <p className="text-sm text-slate-500 mt-1">
                                         點選一張運動圖片與對應的台語語詞，配對正確才能消除並進入下一關！
+                                    </p>
+                                    <p className="text-sm font-black text-rose-600 mt-1">
+                                        ⚠️ 點錯一次加計5秒！
                                     </p>
                                 </div>
 
@@ -920,7 +956,7 @@
                                     <p>接下來會出現 <strong>另外 10 題</strong> 人物運動圖片，請用手機仔錄音講出台語名稱，關主確認正確才進入下一題！</p>
                                 </div>
                                 <button
-                                    onClick={() => { playSound('select'); setGameState('stage2'); }}
+                                    onClick={() => { playSound('select'); setStage2Left(STAGE2_LIMIT); setGameState('stage2'); }}
                                     className="w-full py-4 px-6 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-lg shadow-lg shadow-sky-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <MicIcon className="w-6 h-6" />
@@ -951,8 +987,14 @@
                                     </div>
 
                                     <div className={`p-6 sm:p-8 text-center ${stage2Shake ? 'animate-shake' : ''}`}>
-                                        <p className="text-sm font-bold text-slate-500 mb-3">
+                                        <p className="text-sm font-bold text-slate-500 mb-1">
                                             看圖，按「錄音」用手機仔自己講出運動的台語名稱！
+                                        </p>
+                                        <p className="text-sm font-black text-rose-600 mb-2">
+                                            每題限10秒需答對，超時加計5秒。
+                                        </p>
+                                        <p className={`text-base font-black mb-3 ${stage2Left <= 3 && !showStage2Answer ? 'text-rose-600 animate-pulse' : 'text-sky-700'}`}>
+                                            ⏱ 本題剩餘 {showStage2Answer ? '—' : stage2Left} 秒
                                         </p>
 
                                         {/* 特大號人物運動插畫 */}
@@ -1075,7 +1117,7 @@
                                 </p>
                                 <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4 mb-6 text-sm text-purple-950">
                                     <p className="font-bold text-base mb-1">最終關卡：第三關「聽音揣圖」</p>
-                                    <p>畫面會出現 <strong>5 張運動圖片</strong>，請仔細聽音檔念出的運動名稱，點選出正確的圖片即可通關！</p>
+                                    <p>畫面會出現 <strong>10 張運動圖片</strong>（其中 5 張是干擾圖），請仔細聽音檔念出的運動名稱，點選出正確的圖片即可通關！</p>
                                 </div>
                                 <button
                                     onClick={enterStage3}
@@ -1115,7 +1157,7 @@
                                     </button>
 
                                     <p className="text-sm text-slate-500 mt-2">
-                                        請根據聽到的運動名稱，從下方 5 張圖片中點出正確的圖片！
+                                        請根據聽到的運動名稱，從下方 10 張圖片中點出正確的圖片！
                                     </p>
 
                                     {/* 關主備用文字提示（若平板/電腦無語音包時可由關主直接念出） */}
