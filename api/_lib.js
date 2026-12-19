@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { list, get, put, del } from '@vercel/blob';
 
 export const PREFIX = 'words/';
+export const CURRENT = 'words/current.json'; // 固定路徑：遊戲讀題庫直接 get，不必 list
 export const KEEP = 100; // 最多保留幾個版本（每次儲存都是一個備份）
 const ID_RE = /^words\/v-\d{15}-\d+\.json$/;
 
@@ -49,6 +50,12 @@ export async function readVersion(id) {
   return JSON.parse(await new Response(r.stream).text());
 }
 
+export async function readCurrent() {
+  const r = await get(CURRENT, { access: 'private' });
+  if (!r || r.statusCode !== 200) return null;
+  return JSON.parse(await new Response(r.stream).text());
+}
+
 export function cleanWords(words) {
   if (!Array.isArray(words)) throw new Error('資料格式錯誤');
   if (words.length > 3000) throw new Error('詞數太多（上限 3000）');
@@ -70,6 +77,8 @@ export async function saveVersion(words, note = '') {
   const id = `${PREFIX}v-${String(ts).padStart(15, '0')}-${words.length}.json`;
   const data = { updatedAt: new Date(ts).toISOString(), note: String(note).slice(0, 200), count: words.length, words };
   await put(id, JSON.stringify(data), { access: 'private', contentType: 'application/json', addRandomSuffix: false });
+  // 同步覆寫固定路徑的「目前版本」，讓讀取端不必 list
+  await put(CURRENT, JSON.stringify({ id, ...data }), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
   const all = await listVersions();
   const old = all.slice(KEEP);
   if (old.length) await del(old.map(b => b.url));
