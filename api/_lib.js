@@ -1,9 +1,9 @@
-// 共用：驗證、讀寫雲端題庫（Vercel Blob，私有）
+// 共用：驗證、讀寫雲端題庫（Turso 資料庫，見 _db.js）
 import crypto from 'node:crypto';
-import { list, get, put, del } from '@vercel/blob';
+import { query, dbConfigured } from './_db.js';
 
+export { dbConfigured };
 export const PREFIX = 'words/';
-export const CURRENT = 'words/current.json'; // 固定路徑：遊戲讀題庫直接 get，不必 list
 export const KEEP = 100; // 最多保留幾個版本（每次儲存都是一個備份）
 const ID_RE = /^words\/v-\d{15}-\d+\.json$/;
 
@@ -39,21 +39,20 @@ export async function body(req) {
 export function isId(id) { return typeof id === 'string' && ID_RE.test(id); }
 export function parseId(id) { const m = id.match(/v-(\d{15})-(\d+)\.json$/); return m ? { time: Number(m[1]), count: Number(m[2]) } : null; }
 
+// 版本代號沿用舊格式 words/v-<時間>-<詞數>.json，後台畫面不必改
+const rowToData = r => ({ updatedAt: new Date(r.created_at).toISOString(), note: r.note || '', count: r.count, words: JSON.parse(r.data) });
+
 export async function listVersions() {
-  const out = []; let cursor;
-  do { const r = await list({ prefix: PREFIX, cursor, limit: 1000 }); out.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor);
-  return out.filter(b => isId(b.pathname)).sort((a, b) => (a.pathname < b.pathname ? 1 : -1));
+  const [rows] = await query([{ sql: 'SELECT id, length(data) AS size FROM word_versions ORDER BY id DESC' }]);
+  return rows.filter(r => isId(r.id)).map(r => ({ pathname: r.id, size: r.size }));
 }
 export async function readVersion(id) {
-  const r = await get(id, { access: 'private' });
-  if (!r || r.statusCode !== 200) return null;
-  return JSON.parse(await new Response(r.stream).text());
+  const [rows] = await query([{ sql: 'SELECT * FROM word_versions WHERE id = ?', args: [id] }]);
+  return rows[0] ? rowToData(rows[0]) : null;
 }
-
 export async function readCurrent() {
-  const r = await get(CURRENT, { access: 'private' });
-  if (!r || r.statusCode !== 200) return null;
-  return JSON.parse(await new Response(r.stream).text());
+  const [rows] = await query([{ sql: 'SELECT * FROM word_versions ORDER BY id DESC LIMIT 1' }]);
+  return rows[0] ? { id: rows[0].id, ...rowToData(rows[0]) } : null;
 }
 
 export function cleanWords(words) {
@@ -76,11 +75,10 @@ export async function saveVersion(words, note = '') {
   const ts = Date.now();
   const id = `${PREFIX}v-${String(ts).padStart(15, '0')}-${words.length}.json`;
   const data = { updatedAt: new Date(ts).toISOString(), note: String(note).slice(0, 200), count: words.length, words };
-  await put(id, JSON.stringify(data), { access: 'private', contentType: 'application/json', addRandomSuffix: false });
-  // 同步覆寫固定路徑的「目前版本」，讓讀取端不必 list
-  await put(CURRENT, JSON.stringify({ id, ...data }), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
-  const all = await listVersions();
-  const old = all.slice(KEEP);
-  if (old.length) await del(old.map(b => b.url));
+  await query([
+    { sql: 'INSERT INTO word_versions (id, created_at, note, count, data) VALUES (?, ?, ?, ?, ?)', args: [id, ts, data.note, words.length, JSON.stringify(words)] },
+    // 只保留最新 KEEP 個版本
+    { sql: 'DELETE FROM word_versions WHERE id NOT IN (SELECT id FROM word_versions ORDER BY id DESC LIMIT ?)', args: [KEEP] }
+  ]);
   return { id, ...data, words: undefined };
 }
