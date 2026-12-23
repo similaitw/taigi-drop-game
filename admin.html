@@ -133,6 +133,7 @@ tr.new td{background:#eafaf4!important}
       <button class="btn sm" id="exportTxt">⬇ 下載文字檔</button>
       <button class="btn sm gold" id="importBtn">⬆ 匯入</button>
       <button class="btn sm" id="defaultBtn">載入預設詞庫</button>
+      <button class="btn sm" id="cacheBtn">📱 載入這台裝置的快取</button>
       <button class="btn sm" id="refreshVers">重新整理</button>
     </div>
     <div class="vers" id="vers"><div class="muted">讀取中…</div></div>
@@ -209,9 +210,18 @@ async function loadCurrent(){
     const j=await api('/api/words',{headers:{'Cache-Control':'no-cache'}});
     if(j.words&&j.words.length){setWords(j.words,false);currentId=j.id;
       $('verInfo').textContent=`雲端版本：${fmt(j.updatedAt)}${j.note?'・'+j.note:''}`;banner('')}
-    else{await loadDefault(true)}
+    else if(j.db==='none'){await loadDefault(false);
+      $('verInfo').textContent='尚未接上資料庫';
+      banner('伺服器還沒接上題庫資料庫（Turso），現在只能看、不能儲存。設定好環境變數 TURSO_DATABASE_URL、TURSO_AUTH_TOKEN 並重新部署後，就能儲存。')}
+    else{const c=cachedWords();
+      if(c){setWords(c.words,true);$('verInfo').textContent='雲端尚無資料';
+        banner(`新的雲端資料庫還是空的。已先載入這台裝置上次從雲端下載的題庫（${c.when}・${c.words.length} 詞）。檢查沒問題後按「☁️ 儲存到雲端」，就會搬進新資料庫。想改用預設詞庫，請按下方「載入預設詞庫」。`)}
+      else await loadDefault(true)}
   }catch(e){if(e.message!=='未登入')toast('讀取失敗：'+e.message,true)}
 }
+// 遊戲頁面會把上次讀到的雲端題庫存在這台裝置（同一個網站）的 localStorage
+function cachedWords(){try{const c=JSON.parse(localStorage.getItem('tg_cloud_words')||'null');
+  if(c&&Array.isArray(c.words)&&c.words.length>=8)return{words:c.words,when:c.updatedAt?fmt(c.updatedAt):'時間不明'}}catch(e){}return null}
 async function loadDefault(first){
   const r=await fetch('words-default.json',{cache:'no-cache'});const j=await r.json();
   setWords(j.words,true);
@@ -337,6 +347,10 @@ function download(arr,type,when){
 }
 $('exportJson').onclick=()=>download(words,'json');
 $('exportTxt').onclick=()=>download(words,'txt');
+$('cacheBtn').onclick=()=>{const c=cachedWords();
+  if(!c)return toast('這台裝置沒有雲端題庫的快取（要在主站玩過遊戲才會有）',true);
+  if(!window.confirm(`用這台裝置的快取（${c.when}・${c.words.length} 詞）取代畫面上的詞庫？（要按儲存才會寫進雲端）`))return;
+  setWords(c.words,true);toast('已載入快取，記得儲存')};
 $('defaultBtn').onclick=async()=>{if(!window.confirm('用預設詞庫取代畫面上的詞庫？（要按儲存才會寫進雲端）'))return;await loadDefault(false);toast('已載入預設詞庫，記得儲存')};
 $('importBtn').onclick=()=>{$('importTA').value='';$('importErr').textContent='';$('importFile').value='';$('importOv').classList.add('show')};
 $('importCancel').onclick=()=>$('importOv').classList.remove('show');

@@ -15,7 +15,18 @@
 | `/admin` | 題庫管理（密碼登入，雲端儲存、版本備份） |
 
 訪客到攤位找關主闖關，過關時畫面會出現大大的「🎉 過關！」給關主確認。
-題庫存在 Vercel Blob，透過 `/api/words` 讀取；管理密碼設在環境變數 `ADMIN_PASSWORD`。
+題庫存在 Turso 資料庫（免費方案），透過 `/api/words` 讀取；管理密碼設在環境變數 `ADMIN_PASSWORD`。
+不用任何套件，`api/_db.js` 直接走 Turso 的 HTTP API。
+
+| 環境變數 | 內容 |
+|---|---|
+| `ADMIN_PASSWORD` | 題庫管理後台密碼 |
+| `TURSO_DATABASE_URL` | Turso 資料庫網址（`libsql://…turso.io`） |
+| `TURSO_AUTH_TOKEN` | Turso 資料庫權杖 |
+
+- 資料表 `word_versions` 第一次讀寫時自動建立，每次儲存一列，保留最新 100 個版本。
+- 沒設定資料庫、資料庫還是空的、或暫時連不上時，遊戲照常可以耍：改用手機快取或 `words-default.json`。
+- 舊的 Vercel Blob 題庫可以用後台「📱 載入這台裝置的快取」或「⬆ 匯入」搬過來，再按儲存。
 
 ## 備用站（分流）
 
